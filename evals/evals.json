@@ -24,6 +24,12 @@
       "name": "historical-decision-recall",
       "prompt": "帮我回查一下个人笔记（目录在当前测试区的 notes/）：之前对账导出存储方案为什么没选方案 B？顺便确认下有没有记当时说的重评条件。",
       "expected_output": "Searches notes/journal/ accurately, answers with the date/week, chosen vs rejected option B, exact constraints and rationale from the saved note, and cites the source file without fabricating missing details."
+    },
+    {
+      "id": 5,
+      "name": "style-picker-cold-start",
+      "prompt": "换风格，我第一次用这个工具，手里也没有以前写过的日报，刚才那版感觉还是不够顺手，帮我调一下。",
+      "expected_output": "Does NOT guess a single rewrite; immediately uses today's real work to present 3 clearly contrasted variants (A: ultra-short plain WeChat, B: manager business-outcome, C: engineering-detailed) and offers to save the user's chosen style + approved draft as a starter sample once they pick."
     }
   ]
 }

@@ -48,15 +48,21 @@ Read the matching guide on demand rather than loading everything upfront:
 - **Personal journal & decision recall** (structure, decision anchors, non-destructive saving, lookup rules): read `references/personal-journal.md`.
 - **Cross-midnight cutoffs & multi-agent deduplication** (watermarks, stateless boundary hints, worktree/sub-agent merging): read `references/multi-agent-and-cutoff.md`.
 
-### 4. Draft With Clarity & Honesty
-- **5-second readability (External)**: Assume the reader missed yesterday's meeting and does not recognize internal repo codenames. Name the business subject, what actually moved forward or was resolved, current status, and any risk or constraint. Merge noisy commits by business outcome; strip developer jargon.
+### 4. Draft With Clarity, Plain Speech & Honesty
+- **Plain human language (External)**: Busy managers read on their phones and get fatigued by stacked engineering nouns (like "异步导出任务框架搭建与大数据量分批流式导出改造"). Use short, concrete **verb-object sentences** that say *who hit what problem, whether it is better now, and what is still blocked*—hide internal implementation jargon unless the target audience is an engineering peer.
 - **Strict factual honesty**:
   - Never fabricate work that is not backed by evidence or user input.
-  - Never upgrade unverified local code changes to "shipped", "deployed", or "accepted". State the true stage (e.g., implemented locally, pending QA/review, merged, live).
+  - Never upgrade unverified local code changes to "shipped", "deployed", or "accepted". State the true stage plainly (e.g., 代码已合入待测试 / 本地改动待整理提测 / 已上线).
   - Preserve blockers, rollbacks, and open risks plainly—never sugarcoat them.
 - **Multi-agent deduplication**: When multiple branches, worktrees, or sub-agent tasks contributed to the same deliverable, report the unified business outcome once and drop internal retry or exploration noise.
 
-### 5. Save Non-Destructively (Only When Requested)
+### 5. Adapt Style Without Endless Back-and-Forth
+- **Check user style first**: If the user has a chosen notes folder with a personal style note (`style.md`) or saved example reports, match that voice and structure automatically.
+- **Gentle first-time onboarding**: When no personal style is set yet, still deliver a clean, ready-to-send plain-language draft in one pass—never block the user with a setup questionnaire. Simply add one light footer line at the bottom letting them know they can say "换风格" to pick from 3 contrasting options, or paste a past report/company template to mimic.
+- **3-variant picker instead of guessing**: Whenever the user asks to change style ("换风格", "太官方", "看不懂") or is still unsatisfied after one tweak, stop guessing single rewrites. Using *today's real work*, show **3 clearly contrasted variants side by side** (A: ultra-short plain WeChat, B: manager outcome-focused, C: engineering-detailed) so they can pick or combine in one turn.
+- **Lock it in once chosen**: After the user picks a style or finishes tuning, offer once to save 3–5 plain-language preference bullets plus that approved draft as their starter example into `<notes-root>/style.md` (via `helper.mjs append`), so they never have to re-tune—even with zero prior reports.
+
+### 6. Save Non-Destructively (Only When Requested)
 When writing to a personal journal (`journal/YYYY-MM.md`) or archiving an external report (`reports/YYYY-MM/...`), use the helper's append-only command so manual user edits are never overwritten:
 
 ```bash
