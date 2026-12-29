@@ -17,6 +17,13 @@ A good work report has one universal standard: **clean, honest, plain human lang
 4. **Follow user's own template when given**: If the user provides their company form fields or length limits, map directly into their fields without padding empty sections.
 5. **Never leak private journal material**: Keep debugging frustration, internal complaints, and unconfirmed speculation out of external reports.
 
+## Default Structure
+
+Unless the user asks for a custom format, output **one** clean three-section draft:
+- Daily: **今日推进** / **风险与卡点** / **明日计划**
+- Weekly / Monthly: **本周（本月）推进** / **风险与卡点** / **下周（下月）重点**
+Skip any empty section rather than writing filler.
+
 ## Style Tuning Without Friction
 
 - **No saved style yet**: Output **one** clean default draft first, with one light hint at the end:
@@ -34,11 +41,19 @@ A good work report has one universal standard: **clean, honest, plain human lang
 > 1. 对账导出并发防重保护（含回滚）：凌晨排查发现此前延长的锁超时配置在高并发压测下存在提前释放、导致重复导出的风险，已先回滚该改动保稳。
 > 2. 下单结算稳定性：修复无优惠券场景下单空指针异常（已合入主干，待提测验证）。
 
-**Good (One clean, plain-language draft):**
-> 今日进展：
-> 1. **下单报错修复**：修好了不领券直接下单会报错的问题（代码已合入，待测试）；上午还顺手补了点本地改动，还没提测。
-> 2. **账单导出先撤回一项改动**：昨晚发现多人同时导大账单时有概率会导重，先撤回保稳。
-> 3. **卡点**：运维那边压测环境要明天上午才排得上，导出这块明早测完再继续推。
+**Good (One clean, structured plain-language draft):**
+> **今日推进**
+> - **下单报错修复**：修好了不领券直接下单会报错的问题（代码已合入，待提测）。
+> - **本地补充改动**：上午顺手处理了少量本地改动，尚未整理提测。
+> - **账单导出保稳处理**：昨晚发现多人同时导大账单时有概率会导重，已先撤回相关改动保稳。
+>
+> **风险与卡点**
+> - 下午和运维确认过，压测环境要明天上午才能排上期，大账单导出相关的复验与后续推进顺延至明早。
+> - 昨晚合入的下单修复与上午的本地改动均尚未提测，暂未上线。
+>
+> **明日计划**
+> - 明早压测环境就绪后，复验大账单并发导出并推进后续上线安排。
+> - 整理上午的本地改动，连同下单报错修复一并提测。
 
 ### Example 2: Weekly Report
 
