@@ -1,17 +1,17 @@
 ---
 name: daily-report
-description: Draft clear, 5-second-readable work reports (daily, weekly, monthly, or colleague handoff notes) and maintain a separate private personal work journal with decision recall. Trigger whenever the user asks to write or summarize a daily report, weekly/monthly report, standup update, colleague handoff, "what did I get done today/this week", or asks to log technical lessons, meeting takeaways, and "why did we reject option B" decisions into personal notes, or wants to look up a past decision from their work journal. Do not use for writing single git commit messages, PR descriptions, code comments, or product PRDs.
+description: Draft clean, plain-language work reports (daily, weekly, monthly, or handoff notes) and maintain a separate private personal work journal with decision recall. Trigger whenever the user asks to write or summarize a daily report, weekly/monthly report, standup update, colleague handoff, "what did I get done today/this week", or asks to log technical lessons, meeting takeaways, and "why did we reject option B" decisions into personal notes, or wants to look up a past decision from their work journal. Do not use for writing single git commit messages, PR descriptions, code comments, or product PRDs.
 ---
 
 # Daily Report & Personal Work Journal
 
 Help developers turn messy, cross-project activity into two cleanly separated outputs:
-1. **External Reports** (for managers, stakeholders, or teammates): daily, weekly, monthly reports, or handoff notes.
+1. **External Report** (one clean, ready-to-send report for work): daily, weekly, monthly, or handoff notes.
 2. **Internal Personal Journal** (private, plain-text): technical context, debugging lessons, offline meeting conclusions, and past decision rationale.
 
 ## The One-Way Isolation Wall
 
-Keep external reporting and personal journaling strictly separated. People write candidly in personal notes—debugging dead ends, rough trade-offs, internal friction—and leaking that into a company report breaks trust.
+Keep external reporting and personal journaling strictly separated. People write candidly in personal notes—debugging dead ends, rough trade-offs, internal friction—and leaking that into a work report breaks trust.
 
 - **External reports** may draw from objective redacted activity (Git commits, workspace changes, current conversation, user-supplied notes) and previously finalized external reports (`reports/`). **Never read the personal journal (`journal/`) when drafting an external report**, unless the user explicitly asks to pull a specific journal item and confirms the sanitized wording.
 - **Personal journals** may draw from everything: objective activity, conversation details, offline discussions, debugging lessons, and finalized external reports.
@@ -19,11 +19,11 @@ Keep external reporting and personal journaling strictly separated. People write
 ## Workflow
 
 ### 1. Understand the Intent (Minimal Friction)
-Determine which track the user wants (external report, personal journal entry, or historical decision recall), the time span, and the target channel/audience.
+Determine which track the user wants (external report, personal journal entry, or historical decision recall) and the time span.
 
-- Do **not** force the user to check off dozens of candidate items before drafting. Synthesize directly and deliver a ready-to-send draft in one pass.
+- Do **not** force the user to check off dozens of candidate items before drafting. Synthesize directly and deliver **one** clean, ready-to-send draft in one pass—never split the same day's report into multiple preset personas unless the user explicitly asks for multiple versions.
 - Do **not** invent a hidden global config directory. If the user only wants a quick report in chat, keep it completely stateless (no files written).
-- Only ask where to store files when the user asks to save a personal journal entry or enable report archiving (for cross-midnight continuity and weekly rollups), and no folder has been chosen yet.
+- Only ask where to store files when the user asks to save a personal journal entry, save a personal style note, or enable report archiving (for cross-midnight continuity and weekly rollups), and no folder has been chosen yet.
 
 ### 2. Gather Objective Evidence Safely
 Run the bundled zero-dependency helper script to collect read-only facts and redact secrets **before** raw text enters model context:
@@ -44,26 +44,25 @@ Useful optional flags:
 ### 3. Load Only the Reference You Need
 Read the matching guide on demand rather than loading everything upfront:
 
-- **External reports** (WeChat, Feishu/Lark, engineering handoff, custom company forms, before/after examples): read `references/external-channels.md`.
-- **Personal journal & decision recall** (structure, decision anchors, non-destructive saving, lookup rules): read `references/personal-journal.md`.
-- **Cross-midnight cutoffs & multi-agent deduplication** (watermarks, stateless boundary hints, worktree/sub-agent merging): read `references/multi-agent-and-cutoff.md`.
+- **External report writing & style tuning**: read `references/external-report.md`.
+- **Personal journal & decision recall**: read `references/personal-journal.md`.
+- **Cross-midnight cutoffs & multi-agent deduplication**: read `references/multi-agent-and-cutoff.md`.
 
 ### 4. Draft With Clarity, Plain Speech & Honesty
-- **Plain human language (External)**: Busy managers read on their phones and get fatigued by stacked engineering nouns (like "异步导出任务框架搭建与大数据量分批流式导出改造"). Use short, concrete **verb-object sentences** that say *who hit what problem, whether it is better now, and what is still blocked*—hide internal implementation jargon unless the target audience is an engineering peer.
+- **One clean, human draft**: Busy readers get fatigued by stacked engineering nouns. Use short, plain **verb-object sentences** that say *what problem was tackled, where it stands right now, and what is blocked*—hide internal implementation jargon unless the user explicitly asks for technical detail (such as a colleague handoff).
 - **Strict factual honesty**:
   - Never fabricate work that is not backed by evidence or user input.
-  - Never upgrade unverified local code changes to "shipped", "deployed", or "accepted". State the true stage plainly (e.g., 代码已合入待测试 / 本地改动待整理提测 / 已上线).
+  - Never upgrade unverified local code changes to "shipped", "deployed", or "accepted". State the true stage plainly (e.g., 代码已合入待测试 / 本地改动还没提测 / 已上线).
   - Preserve blockers, rollbacks, and open risks plainly—never sugarcoat them.
-- **Multi-agent deduplication**: When multiple branches, worktrees, or sub-agent tasks contributed to the same deliverable, report the unified business outcome once and drop internal retry or exploration noise.
+- **Multi-agent deduplication**: When multiple branches, worktrees, or sub-agent tasks contributed to the same deliverable, report the unified outcome once and drop internal retry or exploration noise.
 
-### 5. Adapt Style Without Endless Back-and-Forth
-- **Check user style first**: If the user has a chosen notes folder with a personal style note (`style.md`) or saved example reports, match that voice and structure automatically.
-- **Gentle first-time onboarding**: When no personal style is set yet, still deliver a clean, ready-to-send plain-language draft in one pass—never block the user with a setup questionnaire. Simply add one light footer line at the bottom letting them know they can say "换风格" to pick from 3 contrasting options, or paste a past report/company template to mimic.
-- **3-variant picker instead of guessing**: Whenever the user asks to change style ("换风格", "太官方", "看不懂") or is still unsatisfied after one tweak, stop guessing single rewrites. Using *today's real work*, show **3 clearly contrasted variants side by side** (A: ultra-short plain WeChat, B: manager outcome-focused, C: engineering-detailed) so they can pick or combine in one turn.
-- **Lock it in once chosen**: After the user picks a style or finishes tuning, offer once to save 3–5 plain-language preference bullets plus that approved draft as their starter example into `<notes-root>/style.md` (via `helper.mjs append`), so they never have to re-tune—even with zero prior reports.
+### 5. Personal Style (Zero Presets, Natural Tuning)
+- **Honor existing style first**: If the user has a `style.md` or saved sample reports in their chosen notes folder, follow that tone and format automatically.
+- **Light first-time hint**: When no personal style is saved yet, deliver the single clean default draft first and add one brief line at the bottom: if they want it shorter, more detailed, or matched to a company form/past report, they can just say so or paste a sample and save it for next time.
+- **Stop endless rewrites**: If the user wants to change the feel and isn't sure how to describe it (or is still unhappy after one tweak), give 2–3 brief contrasting adjustments along the exact dimension they care about (e.g. shorter vs more detailed) using today's real work—without slapping artificial app/role labels on them. Once they approve a version, offer once to save a few plain-language preference bullets plus that approved draft into `<notes-root>/style.md` via `helper.mjs append`.
 
 ### 6. Save Non-Destructively (Only When Requested)
-When writing to a personal journal (`journal/YYYY-MM.md`) or archiving an external report (`reports/YYYY-MM/...`), use the helper's append-only command so manual user edits are never overwritten:
+When writing to a personal journal (`journal/YYYY-MM.md`), saving personal style (`style.md`), or archiving an external report (`reports/YYYY-MM/...`), use the helper's append-only command so manual user edits are never overwritten:
 
 ```bash
 node <skill-dir>/scripts/helper.mjs append --target "<abs-path>" --section-id "<unique-id>" --content-file "<draft-file>"
