@@ -48,9 +48,13 @@ const SECRET_PATTERNS = [
   {
     name: 'key_value_secret',
     regex:
-      /\b([A-Z0-9_]*(?:API_KEY|SECRET_KEY|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|PASSWORD|PASSWD|SECRET|TOKEN)\s*[:=]\s*["']?)([^\s"'`,;]{8,})(["']?)/gi,
+      /((?:["']?)[A-Za-z0-9_-]*(?:api[-_]?key|secret[-_]?key|access[-_]?token|auth[-_]?token|private[-_]?key|password|passwd|secret|token)(?:["']?)\s*[:=]\s*["']?)([^\s"'`,;{}[\]]{4,})(["']?)/gi,
     replacement: (match, prefix, val, suffix) => {
-      if (/^(?:your_|example|placeholder|changeme|<[^>]+>|\[REDACTED|xxx+|true|false|null)$/i.test(val)) {
+      if (
+        /^(?:your_|example|placeholder|changeme|<[^>]+>|\[REDACTED|xxx+|true|false|null|none|undefined|empty)$/i.test(
+          val
+        )
+      ) {
         return match;
       }
       return `${prefix}[REDACTED:SECRET]${suffix}`;
@@ -142,7 +146,12 @@ function runGit(repoPath, args) {
 function isSensitiveFilePath(filePath) {
   const normalized = path.resolve(filePath).replace(/\\/g, '/');
   const base = path.basename(normalized).toLowerCase();
-  if (/^\.env(?:\.|$)/i.test(base) && base !== '.env.example') return true;
+  if ((/^\.env(?:\.|$)/i.test(base) || /\.env$/i.test(base)) && base !== '.env.example' && !base.endsWith('.env.example')) {
+    return true;
+  }
+  if (base === '.npmrc' || base === '.pypirc' || /^id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?$/i.test(base)) {
+    return true;
+  }
   if (/\.(?:pem|key|p12|pfx|jks)$/i.test(base)) return true;
   if (/\/(?:\.ssh|\.aws|\.gnupg|\.git|windows\/system32|etc)\b/i.test(normalized)) return true;
   return false;
@@ -180,7 +189,7 @@ function collectSingleRepo(repoPath, opts, redactionTotals) {
   let branch = '';
   let head = '';
   try {
-    branch = runGit(resolved, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    branch = clean(runGit(resolved, ['rev-parse', '--abbrev-ref', 'HEAD']));
     head = runGit(resolved, ['rev-parse', '--short', 'HEAD']);
   } catch {
     branch = 'unborn';
@@ -195,7 +204,7 @@ function collectSingleRepo(repoPath, opts, redactionTotals) {
         if (current) worktrees.push(current);
         current = { path: clean(line.slice(9).trim()), branch: '' };
       } else if (line.startsWith('branch ') && current) {
-        current.branch = line.slice(7).replace(/^refs\/heads\//, '').trim();
+        current.branch = clean(line.slice(7).replace(/^refs\/heads\//, '').trim());
       }
     }
     if (current) worktrees.push(current);
@@ -243,7 +252,8 @@ function collectSingleRepo(repoPath, opts, redactionTotals) {
         const authorDate = (fields[2] || '').trim();
         const subject = clean((fields[3] || '').trim());
         const bodyRaw = (fields[4] || '').trim();
-        const bodyExcerpt = clean(bodyRaw.length > 300 ? `${bodyRaw.slice(0, 300)}...` : bodyRaw);
+        const bodyCleaned = clean(bodyRaw);
+        const bodyExcerpt = bodyCleaned.length > 300 ? `${bodyCleaned.slice(0, 300)}...` : bodyCleaned;
         const filesStat = clean((fields[5] || '').trim().replace(/\r?\n/g, ' '));
         commits.push({
           sha: sha.slice(0, 12),
@@ -347,7 +357,7 @@ export function appendSection({ target, sectionId, content, frontmatter = '' }) 
     throw new CliError('SENSITIVE_PATH_BLOCKED', 'Refusing to write to a sensitive path', 3);
   }
 
-  const secretCheck = redactText(content, '');
+  const secretCheck = redactText(`${frontmatter || ''}\n${content || ''}`, '');
   const leakedCategories = Object.keys(secretCheck.summary).filter((k) => k !== 'local_home_path');
   if (leakedCategories.length > 0) {
     throw new CliError(
@@ -451,6 +461,9 @@ function main() {
   }
 
   if (sub === 'redact') {
+    if (parsed.file && isSensitiveFilePath(parsed.file)) {
+      throw new CliError('SENSITIVE_PATH_BLOCKED', `Refusing to read sensitive file: ${path.basename(parsed.file)}`, 3);
+    }
     const raw = parsed.file ? fs.readFileSync(parsed.file, 'utf8') : readStdinUtf8();
     const { text, summary } = redactText(raw);
     console.log(JSON.stringify({ ok: true, redacted_text: text, redaction_summary: summary }, null, 2));

@@ -39,7 +39,7 @@ In multi-agent environments (e.g., a coordinator spawning worker agents in separ
 - Earlier failed attempts, lint fixes, or sub-agent exploration commits also appear in the window.
 
 ### How to Deduplicate Semantically
-`helper.mjs collect` preserves objective structure (`branch`, `worktrees[]`, `commits[].parents`, `commits[].is_merge`, `files_stat`). Use these cues to deduplicate by **final business outcome**:
+`helper.mjs collect` reads the current `HEAD` of each path passed to `--repos` (if a sub-agent's work sits in a separate unmerged worktree, include that worktree path in `--repos` as well) and preserves objective structure (`branch`, `worktrees[]`, `commits[].parents`, `commits[].is_merge`, `files_stat`). Use these cues to deduplicate by **final business outcome**:
 
 1. **Collapse merge + child commits**: When a merge commit integrates a feature branch/worktree, treat the merged commits and the merge itself as **one** deliverable—do not list both "子任务完成了导出" and "合并了导出分支".
 2. **Collapse cross-repo or parallel sub-tasks serving one goal**: If a frontend worktree and backend worktree both delivered pieces of the same user-facing feature, summarize the unified feature progress (noting clearly if one side is still pending integration).
