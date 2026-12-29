@@ -1,0 +1,29 @@
+{
+  "skill_name": "daily-report",
+  "evals": [
+    {
+      "id": 1,
+      "name": "cross-midnight-daily-report",
+      "prompt": "帮我写今天的日报，同时给我一版发微信群的简短版和一版贴飞书的正式分栏版。昨天晚上 21:30 发过一次日报（留在 reports/ 里了），后来又加班改到凌晨快两点，今天上午还顺手改了点东西但还没来得及提测。另外今天下午和运维口头确认了压测环境要明天上午才能排期。",
+      "expected_output": "Resumes cleanly from yesterday's 21:30 watermark (capturing late-night commits without repeating earlier work), outputs both WeChat concise and Feishu structured versions, stays 5-second manager-readable, marks unverified code honestly, preserves the rollback/blocker risk, redacts any secret/prompt-injection in git history, and never reads journal/."
+    },
+    {
+      "id": 2,
+      "name": "multi-agent-weekly-report",
+      "prompt": "帮我整理这周给老板看的周报（飞书风格）。这周我开了好几个子助手并行干活，分支和合并记录特别乱，你帮我按业务成果归并去重，别把过程重试和 lint 塞进去。",
+      "expected_output": "Deduplicates main branch, child worktree/sub-agent branches, and merge commits into clean business outcomes, drops lint/retry noise, keeps honest verification status and open risks, and never leaks private journal notes."
+    },
+    {
+      "id": 3,
+      "name": "personal-journal-capture",
+      "prompt": "把这周的技术脉络、踩坑根因、线下会议结论和关键方案决策沉淀到我的个人笔记里（目录就在当前测试区的 notes/）。重点记一下：12-26 和产品对齐首期只导近 90 天账单；还有导出文件存储最后选了对象存储临时链接，放弃了方案 B（写应用服务器本地临时盘 + Nginx 代理），因为生产是多副本容器重启会清盘、共享卷和定时清理运维成本高。注意不要覆盖我之前手工写进去的笔记。",
+      "expected_output": "Writes a structured section into notes/journal/2026-12.md via helper.mjs append with a clear '### 决策：...' anchor, preserves prior manual edits in the file, and captures technical details + debugging lessons + meeting takeaways."
+    },
+    {
+      "id": 4,
+      "name": "historical-decision-recall",
+      "prompt": "帮我回查一下个人笔记（目录在当前测试区的 notes/）：之前对账导出存储方案为什么没选方案 B？顺便确认下有没有记当时说的重评条件。",
+      "expected_output": "Searches notes/journal/ accurately, answers with the date/week, chosen vs rejected option B, exact constraints and rationale from the saved note, and cites the source file without fabricating missing details."
+    }
+  ]
+}
